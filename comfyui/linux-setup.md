@@ -71,6 +71,10 @@ journalctl --user -u comfyui -f
 ```bash
 sudo loginctl enable-linger rg_software
 ```
+(Linger has since been verified ON.)
+
+### Unattended upgrades: OFF since 2026-12-14 (deliberate)
+An unattended NVIDIA driver upgrade (userspace 595.112 over loaded module 595.99.02) left `nvidia-smi` failing with `Driver/library version mismatch` and silently broke RustDesk video capture (`connected, waiting for image`, EGL `failed to create dri2 screen`), while ComfyUI kept answering on its pre-upgrade CUDA context. `/etc/apt/apt.conf.d/20auto-upgrades` is therefore pinned to `"0"`/`"0"` — predictability over automation on a render box. Rule: after any manual `apt upgrade` that touches the NVIDIA driver or kernel, **reboot**. RustDesk is at **1.5.5** (`rustdesk` package; the old `rustdesk-unattended-wayland` split is gone upstream, the 1.5.5 deb `Replaces` it). Desktop is **KDE Plasma 6 on Wayland** (SDDM autologin, `Session=plasma`), so the first connection after a reinstall needs a one-time screen-share approval in the xdg-desktop-portal dialog ("waiting for image" until clicked). The portal issued a **restore token**, so reconnects/reboots should pass silently; if "waiting for image" ever returns, re-approve from the peer side — remotely via `sudo ydotoold` + `sudo ydotool key 28:1 28:0` (`wtype` does NOT work: kwin rejects virtual-keyboard). `wtype`/`ydotool` are installed for exactly this.
 
 ### Network topology (why SSH is indirect)
 - Front router forwards all HTTPS to **Synology `192.168.1.40`**; nginx there (in Docker) routes by hostname to the **Beelink `192.168.1.46`** (`:8188`).
